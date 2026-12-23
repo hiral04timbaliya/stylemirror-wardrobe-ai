@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>StyleMirror — Smart Wardrobe & Outfit Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Inter', system-ui, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  body { background: #070b14; color: #e2e8f0; }
+  .glass { background: rgba(15,23,42,.65); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.08); }
+  .glass:hover { border-color: rgba(139,92,246,.35); }
+  .glow { box-shadow: 0 0 30px -8px rgba(139,92,246,.5); }
+  .grad-text { background: linear-gradient(135deg, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .grid-bg { background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px); background-size: 40px 40px; }
+  input[type=range] { accent-color: #8b5cf6; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  .fade-in { animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+</style>
+</head>
+<body class="grid-bg min-h-screen">
+
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR -->
+  <aside class="w-60 bg-slate-950/70 border-r border-white/5 p-5 hidden lg:flex flex-col justify-between">
+    <div>
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-xl glow">🪞</div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight grad-text">StyleMirror</h1>
+          <p class="text-[10px] text-slate-500 mono">WARDROBE AI</p>
+        </div>
+      </div>
+      <nav class="space-y-1.5 text-sm" id="tabNav">
+        <button onclick="showTab('login')" id="btn-login" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left">🔐 Login</button>
+        <button onclick="showTab('register')" id="btn-register" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left">✨ Register</button>
+        <button onclick="showTab('wardrobe')" id="btn-wardrobe" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left hidden">👗 Wardrobe</button>
+        <button onclick="showTab('builder')" id="btn-builder" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left hidden">🎨 Outfit Builder</button>
+        <button onclick="showTab('smart')" id="btn-smart" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left hidden">🧠 Smart Tools</button>
+        <button onclick="showTab('gallery')" id="btn-gallery" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border border-transparent text-slate-400 hover:bg-white/5 text-left hidden">🖼️ Saved Outfits</button>
+      </nav>
+    </div>
+    <div class="space-y-3">
+      <button onclick="logout()" id="btn-logout" class="w-full rounded-lg px-3 py-2 text-sm bg-rose-500/10 text-rose-400 border border-rose-500/20 hidden">Logout</button>
+      <div class="text-[11px] text-slate-500 border-t border-white/5 pt-3 mono">
+        <p>● SYSTEM ONLINE</p>
+        <p class="mt-1">Built by Hiral T.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-5 md:p-8 overflow-y-auto">
+
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div>
+        <p class="text-violet-400 text-xs font-semibold tracking-widest mono">SMART FASHION INTELLIGENCE</p>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">Wardrobe & Outfit <span class="grad-text">Recommender</span></h2>
+        <p class="text-slate-400 text-sm mt-1">Manage your wardrobe · Build outfits · Get AI-style recommendations</p>
+      </div>
+      <div class="glass rounded-xl px-4 py-2.5">
+        <p class="text-[10px] text-slate-400 mono">STATUS</p>
+        <p class="text-emerald-400 font-bold text-sm">● ACTIVE</p>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <div id="tab-login" class="tab-content max-w-md mx-auto glass rounded-2xl p-8">
+      <h3 class="text-2xl font-bold mb-6">Welcome back 👋</h3>
+      <input id="loginEmail" placeholder="Email" class="w-full bg-slate-900 rounded-lg px-4 py-3 mb-3 outline-none border border-white/5 focus:border-violet-500" />
+      <input id="loginPassword" type="password" placeholder="Password" class="w-full bg-slate-900 rounded-lg px-4 py-3 mb-4 outline-none border border-white/5 focus:border-violet-500" />
+      <button onclick="login()" class="w-full bg-violet-600 hover:bg-violet-700 rounded-lg py-3 font-bold">Login</button>
+      <p id="loginMsg" class="text-sm mt-3 text-rose-400"></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register" class="tab-content hidden max-w-md mx-auto glass rounded-2xl p-8">
+      <h3 class="text-2xl font-bold mb-6">Create Account</h3>
+      <input id="regName" placeholder="Full Name" class="w-full bg-slate-900 rounded-lg px-4 py-3 mb-3 outline-none border border-white/5 focus:border-violet-500" />
+      <input id="regEmail" placeholder="Email" class="w-full bg-slate-900 rounded-lg px-4 py-3 mb-3 outline-none border border-white/5 focus:border-violet-500" />
+      <input id="regPassword" type="password" placeholder="Password" class="w-full bg-slate-900 rounded-lg px-4 py-3 mb-4 outline-none border border-white/5 focus:border-violet-500" />
+      <button onclick="register()" class="w-full bg-violet-600 hover:bg-violet-700 rounded-lg py-3 font-bold">Register</button>
+      <p id="regMsg" class="text-sm mt-3 text-rose-400"></p>
+    </div>
+
+    <!-- WARDROBE -->
+    <div id="tab-wardrobe" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-bold text-lg mb-4">➕ Add Clothing</h3>
+          <input id="clothName" placeholder="Name (e.g. Blue Shirt)" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mb-3 outline-none border border-white/5" />
+          <select id="clothCategory" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mb-3 outline-none border border-white/5">
+            <option value="Top">Top / Shirt</option>
+            <option value="Bottom">Bottom / Pants</option>
+            <option value="Accessory">Accessory</option>
+          </select>
+          <input id="clothColor" placeholder="Color (e.g. blue, red)" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mb-3 outline-none border border-white/5" />
+          <input type="file" id="clothFile" accept="image/*" class="w-full mb-4 text-sm" />
+          <button onclick="uploadClothing()" class="w-full bg-violet-600 hover:bg-violet-700 rounded-lg py-2.5 font-bold">Upload</button>
+          <p id="wardrobeMsg" class="text-sm mt-3 text-emerald-400"></p>
+        </div>
+        <div class="lg:col-span-2 glass rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-lg">👗 My Wardrobe</h3>
+            <input id="searchBox" oninput="renderWardrobe()" placeholder="🔍 Search..." class="bg-slate-900 rounded-lg px-3 py-1.5 text-sm outline-none border border-white/5" />
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button onclick="filterCat('all')" class="filter-btn px-3 py-1 rounded-lg text-xs bg-violet-500/20 text-violet-300">All</button>
+            <button onclick="filterCat('Top')" class="filter-btn px-3 py-1 rounded-lg text-xs bg-slate-900 text-slate-400">Tops</button>
+            <button onclick="filterCat('Bottom')" class="filter-btn px-3 py-1 rounded-lg text-xs bg-slate-900 text-slate-400">Bottoms</button>
+            <button onclick="filterCat('Accessory')" class="filter-btn px-3 py-1 rounded-lg text-xs bg-slate-900 text-slate-400">Accessories</button>
+          </div>
+          <div id="wardrobeGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTFIT BUILDER -->
+    <div id="tab-builder" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold text-lg mb-3">👕 Select Top</h3>
+            <div id="topPicker" class="grid grid-cols-3 md:grid-cols-5 gap-2"></div>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold text-lg mb-3">👖 Select Bottom</h3>
+            <div id="bottomPicker" class="grid grid-cols-3 md:grid-cols-5 gap-2"></div>
+          </div>
+          <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold text-lg mb-3">👜 Select Accessory</h3>
+            <div id="accessoryPicker" class="grid grid-cols-3 md:grid-cols-5 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-6 h-fit sticky top-6">
+          <h3 class="font-bold text-lg mb-4">✨ Outfit Preview</h3>
+          <div class="bg-gradient-to-br from-violet-500/10 to-fuchsia-500/10 rounded-xl p-6 border border-white/5">
+            <div id="outfitPreview" class="space-y-4">
+              <p class="text-slate-500 text-sm text-center">Select items to build outfit</p>
+            </div>
+          </div>
+          <input id="outfitName" placeholder="Outfit name..." class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mt-4 mb-2 outline-none border border-white/5" />
+          <input id="outfitOccasion" placeholder="Occasion (e.g. interview, party)" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mb-3 outline-none border border-white/5" />
+          <div class="bg-slate-900/60 rounded-lg p-3 mb-3 text-sm">
+            <div class="flex justify-between"><span class="text-slate-400">Color Match Score</span><span class="mono font-bold text-violet-300" id="colorScore">—</span></div>
+            <div class="flex justify-between mt-1"><span class="text-slate-400">Recommended Size</span><span class="mono font-bold text-emerald-300" id="recSize">—</span></div>
+          </div>
+          <button onclick="saveOutfit()" class="w-full bg-emerald-600 hover:bg-emerald-700 rounded-lg py-2.5 font-bold">💾 Save Outfit</button>
+          <p id="builderMsg" class="text-sm mt-3 text-emerald-400"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMART TOOLS -->
+    <div id="tab-smart" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-bold text-lg mb-1">📏 Size Guide (BMI-based)</h3>
+          <p class="text-xs text-slate-400 mb-4">Enter your measurements → get recommended size</p>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <label class="text-xs text-slate-400">Height (cm)</label>
+              <input id="heightInput" type="number" value="170" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mt-1 outline-none border border-white/5" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Weight (kg)</label>
+              <input id="weightInput" type="number" value="65" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mt-1 outline-none border border-white/5" />
+            </div>
+          </div>
+          <button onclick="checkSize()" class="w-full bg-violet-600 hover:bg-violet-700 rounded-lg py-2.5 font-bold">Calculate Size</button>
+          <div id="sizeResult" class="mt-4"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-bold text-lg mb-1">🎨 Color Match</h3>
+          <p class="text-xs text-slate-400 mb-4">Skin tone + clothing color compatibility</p>
+          <label class="text-xs text-slate-400">Your Skin Tone</label>
+          <select id="skinToneSelect" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mb-3 mt-1 outline-none border border-white/5">
+            <option value="fair">Fair</option>
+            <option value="medium">Medium</option>
+            <option value="dark">Dark</option>
+          </select>
+          <label class="text-xs text-slate-400">Clothing Color</label>
+          <input id="colorInput" placeholder="e.g. blue, red, yellow" class="w-full bg-slate-900 rounded-lg px-4 py-2.5 mt-1 mb-3 outline-none border border-white/5" />
+          <button onclick="checkColor()" class="w-full bg-violet-600 hover:bg-violet-700 rounded-lg py-2.5 font-bold">Check Match</button>
+          <div id="colorResult" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div id="tab-gallery" class="tab-content hidden">
+      <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold text-lg mb-4">🖼️ Saved Outfits</h3>
+        <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-500 py-6 border-t border-white/5 mono mt-8">
+      StyleMirror · Smart Wardrobe · Built by Hiral Timbaliya
+    </footer>
+  </main>
+</div>
+
+<script>
+const API = "/api";
+let token = localStorage.getItem("sm_token");
+let allClothes = [];
+let currentFilter = "all";
+let selected = { top: null, bottom: null, accessory: null };
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('bg-violet-500/20','text-violet-300');
+    b.classList.add('text-slate-400');
+  });
+  document.getElementById('btn-' + name)?.classList.add('bg-violet-500/20','text-violet-300');
+  document.getElementById('btn-' + name)?.classList.remove('text-slate-400');
+
+  if (name === 'wardrobe') loadClothes();
+  if (name === 'builder') { loadClothes().then(renderPickers); }
+  if (name === 'gallery') loadGallery();
+}
+
+async function register() {
+  const name = document.getElementById("regName").value;
+  const email = document.getElementById("regEmail").value;
+  const password = document.getElementById("regPassword").value;
+  const r = await fetch(`${API}/auth/register`, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({name,email,password})
+  });
+  const d = await r.json();
+  if (d.error) { document.getElementById("regMsg").textContent = d.error; return; }
+  token = d.token; localStorage.setItem("sm_token", token);
+  afterLogin();
+}
+
+async function login() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+  const r = await fetch(`${API}/auth/login`, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email,password})
+  });
+  const d = await r.json();
+  if (d.error) { document.getElementById("loginMsg").textContent = d.error; return; }
+  token = d.token; localStorage.setItem("sm_token", token);
+  afterLogin();
+}
+
+function afterLogin() {
+  document.getElementById('btn-login').classList.add('hidden');
+  document.getElementById('btn-register').classList.add('hidden');
+  document.getElementById('btn-wardrobe').classList.remove('hidden');
+  document.getElementById('btn-builder').classList.remove('hidden');
+  document.getElementById('btn-smart').classList.remove('hidden');
+  document.getElementById('btn-gallery').classList.remove('hidden');
+  document.getElementById('btn-logout').classList.remove('hidden');
+  showTab('wardrobe');
+}
+
+function logout() {
+  localStorage.removeItem("sm_token"); token = null;
+  location.reload();
+}
+
+async function loadClothes() {
+  const r = await fetch(`${API}/clothes`);
+  allClothes = await r.json();
+  renderWardrobe();
+}
+
+function filterCat(c) {
+  currentFilter = c;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('bg-violet-500/20','text-violet-300');
+    b.classList.add('bg-slate-900','text-slate-400');
+  });
+  event.target.classList.add('bg-violet-500/20','text-violet-300');
+  event.target.classList.remove('bg-slate-900','text-slate-400');
+  renderWardrobe();
+}
+
+function renderWardrobe() {
+  const grid = document.getElementById("wardrobeGrid");
+  const search = (document.getElementById("searchBox")?.value || "").toLowerCase();
+  let items = allClothes;
+  if (currentFilter !== 'all') items = items.filter(c => c.category === currentFilter);
+  if (search) items = items.filter(c => c.name.toLowerCase().includes(search) || c.color.toLowerCase().includes(search));
+
+  if (!items.length) {
+    grid.innerHTML = '<p class="text-slate-500 col-span-3 text-center py-8">No clothes yet. Add from left!</p>';
+    return;
+  }
+  grid.innerHTML = items.map(c => `
+    <div class="bg-slate-900 rounded-xl overflow-hidden border border-white/5 hover:border-violet-500/30 transition">
+      <img src="${c.imageBase64}" class="w-full h-32 object-cover" />
+      <div class="p-2">
+        <p class="font-semibold text-sm truncate">${c.name}</p>
+        <p class="text-xs text-slate-400">${c.category} · ${c.color}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function uploadClothing() {
+  const file = document.getElementById("clothFile").files[0];
+  if (!file) { document.getElementById("wardrobeMsg").textContent = "Select image"; return; }
+  const reader = new FileReader();
+  reader.onload = async e => {
+    const r = await fetch(`${API}/clothes/upload`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body: JSON.stringify({
+        name: document.getElementById("clothName").value,
+        category: document.getElementById("clothCategory").value,
+        color: document.getElementById("clothColor").value,
+        imageBase64: e.target.result
+      })
+    });
+    const d = await r.json();
+    if (d.error) { document.getElementById("wardrobeMsg").textContent = d.error; return; }
+    document.getElementById("wardrobeMsg").textContent = "✅ Uploaded!";
+    document.getElementById("clothName").value = "";
+    document.getElementById("clothColor").value = "";
+    document.getElementById("clothFile").value = "";
+    loadClothes();
+    setTimeout(() => document.getElementById("wardrobeMsg").textContent = "", 2500);
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPickers() {
+  const make = (cat, containerId, key) => {
+    const el = document.getElementById(containerId);
+    const items = allClothes.filter(c => c.category === cat);
+    if (!items.length) {
+      el.innerHTML = `<p class="text-slate-500 text-xs col-span-5">No ${cat}s uploaded yet</p>`;
+      return;
+    }
+    el.innerHTML = items.map(c => `
+      <div onclick="pickItem('${key}', '${c._id}')" class="bg-slate-900 rounded-lg overflow-hidden cursor-pointer border-2 border-transparent hover:border-violet-500 transition ${selected[key]?._id === c._id ? 'border-violet-500' : ''}">
+        <img src="${c.imageBase64}" class="w-full h-20 object-cover" />
+        <p class="text-xs p-1.5 truncate">${c.name}</p>
+      </div>
+    `).join('');
+  };
+  make('Top', 'topPicker', 'top');
+  make('Bottom', 'bottomPicker', 'bottom');
+  make('Accessory', 'accessoryPicker', 'accessory');
+}
+
+function pickItem(key, id) {
+  const item = allClothes.find(c => c._id === id);
+  selected[key] = item;
+  renderPreview();
+  renderPickers();
+}
+
+function renderPreview() {
+  const preview = document.getElementById("outfitPreview");
+  const parts = [];
+  if (selected.top) parts.push(`<div class="flex items-center gap-3"><img src="${selected.top.imageBase64}" class="w-16 h-16 rounded-lg object-cover"/><div><p class="font-semibold text-sm">${selected.top.name}</p><p class="text-xs text-slate-400">${selected.top.color}</p></div></div>`);
+  if (selected.bottom) parts.push(`<div class="flex items-center gap-3"><img src="${selected.bottom.imageBase64}" class="w-16 h-16 rounded-lg object-cover"/><div><p class="font-semibold text-sm">${selected.bottom.name}</p><p class="text-xs text-slate-400">${selected.bottom.color}</p></div></div>`);
+  if (selected.accessory) parts.push(`<div class="flex items-center gap-3"><img src="${selected.accessory.imageBase64}" class="w-16 h-16 rounded-lg object-cover"/><div><p class="font-semibold text-sm">${selected.accessory.name}</p><p class="text-xs text-slate-400">${selected.accessory.color}</p></div></div>`);
+
+  if (!parts.length) {
+    preview.innerHTML = '<p class="text-slate-500 text-sm text-center">Select items to build outfit</p>';
+  } else {
+    preview.innerHTML = parts.join('<div class="h-px bg-white/5 my-2"></div>');
+  }
+
+  if (selected.top) {
+    const map = { fair: ["blue","red","black","pink"], medium: ["green","yellow","blue","white"], dark: ["white","yellow","orange","gold"] };
+    const tones = Object.keys(map);
+    let bestScore = 55;
+    tones.forEach(t => {
+      if (map[t].includes((selected.top.color || "").toLowerCase())) bestScore = Math.max(bestScore, 90);
+    });
+    document.getElementById("colorScore").textContent = bestScore + "%";
+  } else {
+    document.getElementById("colorScore").textContent = "—";
+  }
+}
+
+async function saveOutfit() {
+  if (!selected.top && !selected.bottom) { document.getElementById("builderMsg").textContent = "Select at least one item"; return; }
+  const r = await fetch(`${API}/outfits/save`, {
+    method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body: JSON.stringify({
+      name: document.getElementById("outfitName").value || "My Outfit",
+      top: selected.top, bottom: selected.bottom, accessory: selected.accessory,
+      occasion: document.getElementById("outfitOccasion").value,
+      colorScore: document.getElementById("colorScore").textContent
+    })
+  });
+  const d = await r.json();
+  if (d.error) { document.getElementById("builderMsg").textContent = d.error; return; }
+  document.getElementById("builderMsg").textContent = "✅ Outfit saved!";
+  selected = { top: null, bottom: null, accessory: null };
+  renderPreview(); renderPickers();
+  document.getElementById("outfitName").value = "";
+  document.getElementById("outfitOccasion").value = "";
+  setTimeout(() => document.getElementById("builderMsg").textContent = "", 2500);
+}
+
+async function loadGallery() {
+  const r = await fetch(`${API}/outfits/history`, { headers: {"Authorization":"Bearer "+token}});
+  const items = await r.json();
+  const grid = document.getElementById("galleryGrid");
+  if (!items.length) {
+    grid.innerHTML = '<p class="text-slate-500 col-span-3 text-center py-8">No saved outfits yet. Build one!</p>';
+    return;
+  }
+  grid.innerHTML = items.map(o => `
+    <div class="bg-slate-900 rounded-xl p-4 border border-white/5">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <p class="font-bold">${o.name}</p>
+          <p class="text-xs text-slate-400">${o.occasion || 'No occasion'}</p>
+        </div>
+        <button onclick="deleteOutfit('${o._id}')" class="text-rose-400 hover:text-rose-300 text-sm">🗑️</button>
+      </div>
+      <div class="space-y-2">
+        ${o.top ? `<div class="flex items-center gap-2"><img src="${o.top.imageBase64}" class="w-10 h-10 rounded object-cover"/><span class="text-xs">${o.top.name}</span></div>` : ''}
+        ${o.bottom ? `<div class="flex items-center gap-2"><img src="${o.bottom.imageBase64}" class="w-10 h-10 rounded object-cover"/><span class="text-xs">${o.bottom.name}</span></div>` : ''}
+        ${o.accessory ? `<div class="flex items-center gap-2"><img src="${o.accessory.imageBase64}" class="w-10 h-10 rounded object-cover"/><span class="text-xs">${o.accessory.name}</span></div>` : ''}
+      </div>
+      <p class="text-[10px] text-slate-500 mt-2 mono">${new Date(o.createdAt).toLocaleString()}</p>
+    </div>
+  `).join('');
+}
+
+async function deleteOutfit(id) {
+  await fetch(`${API}/outfits/${id}`, { method:"DELETE", headers:{"Authorization":"Bearer "+token}});
+  loadGallery();
+}
+
+async function checkSize() {
+  const height = parseFloat(document.getElementById("heightInput").value);
+  const weight = parseFloat(document.getElementById("weightInput").value);
+  const bmi = weight / ((height / 100) ** 2);
+  let size = "M";
+  if (bmi < 18.5) size = "S";
+  else if (bmi < 24.9) size = "M";
+  else if (bmi < 29.9) size = "L";
+  else size = "XL";
+  document.getElementById("sizeResult").innerHTML = `
+    <div class="bg-violet-500/10 border border-violet-500/30 rounded-xl p-4 text-center">
+      <p class="text-xs text-slate-400 mono">RECOMMENDED SIZE</p>
+      <p class="text-4xl font-extrabold text-violet-300 mt-2">${size}</p>
+      <p class="text-xs text-slate-400 mt-2">BMI: ${bmi.toFixed(1)}</p>
+    </div>
+  `;
+  document.getElementById("recSize").textContent = size;
+}
+
+function checkColor() {
+  const tone = document.getElementById("skinToneSelect").value;
+  const color = document.getElementById("colorInput").value.toLowerCase();
+  const map = {
+    fair: ["blue","red","black","pink","purple"],
+    medium: ["green","yellow","blue","white","orange"],
+    dark: ["white","yellow","orange","gold","red"]
+  };
+  const good = map[tone] || [];
+  const match = good.includes(color);
+  document.getElementById("colorResult").innerHTML = `
+    <div class="${match ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-amber-500/10 border-amber-500/30'} border rounded-xl p-4 text-center">
+      <p class="text-2xl font-extrabold ${match ? 'text-emerald-400' : 'text-amber-400'}">${match ? '✅ ' + 92 + '% Match' : '⚠️ ' + 58 + '% Match'}</p>
+      <p class="text-xs text-slate-400 mt-2">${match ? 'This color suits your skin tone!' : 'Try: ' + good.join(', ')}</p>
+    </div>
+  `;
+}
+
+if (token) afterLogin();
+</script>
+</body>
+</html>
